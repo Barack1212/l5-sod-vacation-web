@@ -1,1 +1,1 @@
-React and Next project other Requirements will be noted in next commit
+This is A React and Next js project where students Register and can see their subjects and marks the technologie i have used are Router for now other will be added in after
