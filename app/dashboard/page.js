@@ -99,7 +99,9 @@ export default function DashboardPage() {
               <li key={index}>
                 {typeof result === "string"
                   ? result
-                  : `${result.subject || result.title || "Quiz"}: ${result.score}${result.total ? ` / ${result.total}` : ""}`}
+                  : result.correct !== undefined
+                    ? `${result.subject || "Quiz"}: ${result.score}% (${result.correct}/${result.total})${result.date ? ` - ${result.date}` : ""}`
+                    : `${result.subject || result.title || "Quiz"}: ${result.score}${result.total ? ` / ${result.total}` : ""}`}
               </li>
             ))}
           </ul>
