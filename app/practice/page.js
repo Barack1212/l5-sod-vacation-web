@@ -5,14 +5,23 @@ import { subjects } from "../../data/subjects";
 import { questions } from "../../data/questions";
 
 export default function PracticePage() {
-  const [selectedSlug, setSelectedSlug] = useState(subjects[0].slug);
+  const [selectedSlug, setSelectedSlug] = useState("");
+  const [searchText, setSearchText] = useState("");
 
   const selectedSubject = subjects.find(
     (subject) => subject.slug === selectedSlug
   );
-  const subjectQuestions = questions.filter(
-    (question) => question.subject === selectedSlug
-  );
+  const search = searchText.toLowerCase().trim();
+
+  const visibleQuestions = questions.filter((item) => {
+    const matchesSubject =
+      selectedSlug === "" || item.subject === selectedSlug;
+    const matchesSearch =
+      search === "" ||
+      item.question.toLowerCase().includes(search) ||
+      item.options.some((option) => option.toLowerCase().includes(search));
+    return matchesSubject && matchesSearch;
+  });
 
   return (
     <main>
@@ -26,6 +35,7 @@ export default function PracticePage() {
           value={selectedSlug}
           onChange={(e) => setSelectedSlug(e.target.value)}
         >
+          <option value="">All subjects</option>
           {subjects.map((subject) => (
             <option key={subject.id} value={subject.slug}>
               {subject.title}
@@ -34,23 +44,44 @@ export default function PracticePage() {
         </select>
       </p>
 
+      <p>
+        <label htmlFor="practice-search">Search: </label>
+        <input
+          id="practice-search"
+          type="text"
+          placeholder="Search questions or options"
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
+        />
+      </p>
+
       <hr />
 
-      <h2>{selectedSubject.title}</h2>
-      <p>{subjectQuestions.length} questions available.</p>
+      <h2>{selectedSubject ? selectedSubject.title : "All subjects"}</h2>
+      <p>{visibleQuestions.length} questions available.</p>
 
-      <ol>
-        {subjectQuestions.map((item) => (
-          <li key={item.id}>
-            <h3>{item.question}</h3>
-            <ul>
-              {item.options.map((option, index) => (
-                <li key={index}>{option}</li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
+      {visibleQuestions.length === 0 ? (
+        <p>No matching questions found</p>
+      ) : (
+        <ol>
+          {visibleQuestions.map((item) => {
+            const itemSubject = subjects.find(
+              (subject) => subject.slug === item.subject
+            );
+            return (
+              <li key={item.id}>
+                <p>{itemSubject ? itemSubject.title : item.subject}</p>
+                <h3>{item.question}</h3>
+                <ul>
+                  {item.options.map((option, index) => (
+                    <li key={index}>{option}</li>
+                  ))}
+                </ul>
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </main>
   );
 }

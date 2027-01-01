@@ -90,21 +90,48 @@ export default function DashboardPage() {
       <hr />
 
       <section>
-        <h2>Quiz Results</h2>
+        <h2>Quiz History</h2>
         {quizResults.length === 0 ? (
-          <p>No quiz results saved yet.</p>
+          <p>
+            No quiz results yet. <Link href="/quiz">Take a quiz</Link> to start
+            your history.
+          </p>
         ) : (
-          <ul>
-            {quizResults.map((result, index) => (
-              <li key={index}>
-                {typeof result === "string"
-                  ? result
-                  : result.correct !== undefined
-                    ? `${result.subject || "Quiz"}: ${result.score}% (${result.correct}/${result.total})${result.date ? ` - ${result.date}` : ""}`
-                    : `${result.subject || result.title || "Quiz"}: ${result.score}${result.total ? ` / ${result.total}` : ""}`}
-              </li>
-            ))}
-          </ul>
+          <table>
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Score</th>
+                <th>Correct / Total</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {quizResults.map((result, index) => {
+                if (typeof result === "string") {
+                  return (
+                    <tr key={index}>
+                      <td>{result}</td>
+                      <td>-</td>
+                      <td>-</td>
+                      <td>-</td>
+                    </tr>
+                  );
+                }
+
+                return (
+                  <tr key={index}>
+                    <td>{result.subject || "Quiz"}</td>
+                    <td>{result.score}%</td>
+                    <td>
+                      {result.correct}/{result.total}
+                    </td>
+                    <td>{result.date || "-"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         )}
       </section>
 
